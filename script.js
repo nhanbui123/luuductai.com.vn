@@ -219,7 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /*==================================================
-   THREE.JS 3D MOODBOARD ENGINE (HD 4K TEXTURE - ULTRA SHARP)
+   THREE.JS 3D MOODBOARD ENGINE
 ==================================================*/
 (function () {
     const stage = document.getElementById('projectsStage');
@@ -251,7 +251,6 @@ document.addEventListener("DOMContentLoaded", () => {
     scene.add(keyLight);
 
     const group = new THREE.Group();
-    // Hạ tâm quả cầu xuống -0.55 để tạo khoảng trống lớn trên đỉnh cho Tiêu đề
     group.position.y = -0.55; 
     scene.add(group);
 
@@ -274,10 +273,9 @@ document.addEventListener("DOMContentLoaded", () => {
         { title: "Penthouse Thảo Điền", meta: "Quận 2, TP.HCM • Panorama HEFINE", img: "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?q=80&w=800&auto=format&fit=crop", featured: false }
     ];
 
-    // FIX NÉT CHỮ: Nâng Canvas lên 1024x1280 (HD 4K) + Phủ nét viền strokeText sắc đét
     function createGlowCardTexture(imageObj, titleText, metaText) {
         const c = document.createElement('canvas');
-        c.width = 1024;  // Nâng độ phân giải gấp 2 lần
+        c.width = 1024;
         c.height = 1280;
         const ctx = c.getContext('2d');
 
@@ -306,7 +304,6 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.restore();
         }
 
-        // Đổ Gradient tối dưới chân
         const grad = ctx.createLinearGradient(0, 600, 0, 1248);
         grad.addColorStop(0, 'rgba(2, 9, 26, 0)');
         grad.addColorStop(0.5, 'rgba(2, 9, 26, 0.88)');
@@ -315,7 +312,6 @@ document.addEventListener("DOMContentLoaded", () => {
         roundRect(32, 32, 960, 1216, 32);
         ctx.fill();
 
-        // Viền Khung Ánh Kim
         ctx.save();
         ctx.shadowColor = 'rgba(255, 180, 0, 0.4)';
         ctx.shadowBlur = 20;
@@ -331,7 +327,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.stroke();
         ctx.restore();
 
-        // Badge HEFINE WINDOWS
         ctx.fillStyle = 'rgba(6, 54, 125, 0.95)';
         roundRect(64, 64, 360, 72, 36);
         ctx.fill();
@@ -345,14 +340,12 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.font = '900 26px "Be Vietnam Pro", sans-serif';
         ctx.fillText('HEFINE WINDOWS', 244, 110);
 
-        // VẼ TIÊU ĐỀ SẮC NÉT (CÓ NÉT VIỀN BẮT MẮT)
         ctx.textAlign = 'left';
         let safeTitle = String(titleText || '');
         if (safeTitle.length > 20) safeTitle = safeTitle.substring(0, 20) + '…';
 
         ctx.font = '900 50px "Be Vietnam Pro", sans-serif';
         
-        // Viền nét đệm chống mất nét
         ctx.strokeStyle = 'rgba(2, 9, 26, 0.95)';
         ctx.lineWidth = 8;
         ctx.strokeText(safeTitle.toUpperCase(), 68, 1110);
@@ -360,7 +353,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.fillStyle = '#ffffff';
         ctx.fillText(safeTitle.toUpperCase(), 68, 1110);
 
-        // VẼ META TEXT CỰC NÉT
         ctx.font = '700 32px "Be Vietnam Pro", sans-serif';
         let safeMeta = String(metaText || '');
         if (safeMeta.length > 38) safeMeta = safeMeta.substring(0, 38) + '…';
@@ -430,7 +422,7 @@ document.addEventListener("DOMContentLoaded", () => {
         meshes.push(mesh);
     });
 
-// 5. Hover & Touch Khung Stage Để Sáng Nền CSS (Hỗ trợ cả PC & Mobile)
+    // 5. Hover & Touch Stage
     if (stage && sectionContainer) {
         stage.addEventListener('mouseenter', () => {
             sectionContainer.classList.add('is-stage-hovered');
@@ -440,7 +432,6 @@ document.addEventListener("DOMContentLoaded", () => {
             sectionContainer.classList.remove('is-stage-hovered');
         });
 
-        // Bổ sung sự kiện chạm tay trên điện thoại
         stage.addEventListener('touchstart', () => {
             sectionContainer.classList.add('is-stage-hovered');
         }, { passive: true });
@@ -512,7 +503,18 @@ document.addEventListener("DOMContentLoaded", () => {
         dragPitchOffset = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, dragPitchOffset - (e.deltaY / window.innerHeight) * 1.2));
     }, { passive: true });
 
+    // 7. Click Phóng To & Bấm Bất Kỳ Đâu Để Thoát (FIX HOÀN HẢO KHÔNG DÍNH ITEM MỚI)
+    let justFocused = false;
+    let justUnfocused = false;
+
     function handleGlobalClick(e) {
+        if (justUnfocused) return; // Nếu vừa thoát thì bỏ qua lượt click này
+
+        if (focused) {
+            if (!justFocused) unfocus();
+            return;
+        }
+
         const rect = renderer.domElement.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
 
@@ -524,14 +526,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (hits.length) {
             focusOn(hits[0].object);
-        } else if (focused && !e.target.closest('#projectsCaption') && !e.target.closest('#projectsCloseBtn')) {
-            unfocus();
         }
     }
 
     function focusOn(mesh) {
-        if (!mesh) return;
+        if (!mesh || justUnfocused) return;
         focused = mesh;
+        justFocused = true;
         spinPaused = true;
         document.body.classList.add('project-focused');
         closeBtn.classList.add('show');
@@ -539,17 +540,33 @@ document.addEventListener("DOMContentLoaded", () => {
         capMeta.textContent = mesh.userData.meta;
         caption.classList.add('show');
         meshes.forEach(m => { m.userData.targetOpacity = (m === mesh) ? 1 : 0; });
+
+        setTimeout(() => {
+            justFocused = false;
+        }, 150);
     }
 
     function unfocus() {
         if (!focused) return;
         focused = null;
+        justFocused = false;
+        justUnfocused = true; // Khóa chống dính item trong 0.3s
         spinPaused = false;
         document.body.classList.remove('project-focused');
         closeBtn.classList.remove('show');
         caption.classList.remove('show');
         meshes.forEach(m => { m.userData.targetOpacity = 1; });
+
+        setTimeout(() => {
+            justUnfocused = false;
+        }, 300);
     }
+
+    window.addEventListener('pointerdown', (e) => {
+        if (focused && !justFocused) {
+            unfocus();
+        }
+    }, true);
 
     closeBtn.addEventListener('click', unfocus);
     window.addEventListener('keydown', (e) => {
