@@ -2888,3 +2888,378 @@ body.project-focused .projects-3d-header {
         color: #06367d !important;
     }
 }
+
+/*========================================================
+   HEFINE 3D MOODBOARD - HOVER SLIDE HEADER & SHARP TEXT
+========================================================*/
+
+/* MẶC ĐỊNH CHƯA HOVER: Tắt bỏ blur(4px) để KHÔNG BAO GIỜ bị mất nét chữ */
+.projects-stage {
+    position: relative;
+    width: min(1360px, calc(100% - 32px));
+    height: 760px;
+    z-index: 10;
+    border-radius: 24px;
+    cursor: grab;
+    opacity: 0.85;
+    filter: brightness(0.85);
+    /* Tắt blur(4px) để thẻ 3D sắc nét 100% */
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    touch-action: none;
+    overflow: visible;
+}
+
+.projects-3d-section.is-stage-hovered .projects-stage {
+    opacity: 1;
+    filter: brightness(1);
+}
+
+/* 1. MẶC ĐỊNH (CHƯA HOVER): TIÊU ĐỀ NẰM GIỮA, CHỮ TO NỔI BẬT (58PX) */
+.projects-3d-header {
+    position: absolute;
+    top: 50% !important;
+    /* Nằm chính giữa */
+    left: 50%;
+    transform: translate(-50%, -50%) !important;
+    width: min(850px, calc(100% - 40px));
+    z-index: 30;
+    text-align: center;
+    pointer-events: none;
+    opacity: 1;
+
+    /* Chuyển động trượt mượt êm ái khi hover */
+    transition: top 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.5s ease;
+}
+
+.gold-title {
+    font-size: 58px !important;
+    /* To siêu nổi bật khi ở chính giữa */
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin: 0;
+    background: linear-gradient(135deg, #ffffff 0%, #fff2ad 25%, #ffb400 50%, #d4af37 75%, #ffe699 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: goldShimmer 5s linear infinite;
+
+    /* Đổ bóng đậm giúp chữ cực kỳ nổi bật trên nền 3D */
+    filter: drop-shadow(0 6px 25px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 20px rgba(255, 180, 0, 0.5));
+    transition: font-size 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gold-eyebrow {
+    transition: all 0.6s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 24px;
+    background: rgba(6, 54, 125, 0.75);
+    border: 1.5px solid var(--yellow);
+    border-radius: 30px;
+    color: #ffd858;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 25px rgba(255, 180, 0, 0.3);
+}
+
+.gold-desc {
+    margin: 0;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.95);
+    line-height: 1.6;
+    font-weight: 500;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+/* 2. KHI RÊ CHUỘT VÀO (HOVER) -> TIÊU ĐỀ TRƯỢT LÊN ĐỈNH & THU GỌN */
+.projects-3d-section.is-stage-hovered .projects-3d-header {
+    top: 55px !important;
+    /* Trượt lên đỉnh */
+    transform: translate(-50%, 0) !important;
+}
+
+.projects-3d-section.is-stage-hovered .gold-title {
+    font-size: 36px !important;
+    /* Thu nhỏ gọn lại khi lên đỉnh */
+}
+
+.projects-3d-section.is-stage-hovered .gold-eyebrow {
+    padding: 6px 18px;
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+/* Ẩn mô tả dài khi đã trượt lên đỉnh để không vướng tầm nhìn */
+.projects-3d-section.is-stage-hovered .gold-desc,
+.projects-3d-section.is-stage-hovered .gold-divider {
+    display: none;
+}
+
+/* Khi click chọn xem chi tiết 1 dự án -> Mới ẩn tiêu đề hoàn toàn */
+body.project-focused .projects-3d-header {
+    opacity: 0 !important;
+    pointer-events: none;
+}
+
+/*========================================================
+   LỚP PHỦ MỜ & QUẦNG SÁNG VÀNG - XANH ĐẬM (3D MOODBOARD)
+========================================================*/
+
+/* 1. LỚP PHỦ MỜ TỐI (DARK VIGNETTE OVERLAY) KHI CHƯA HOVER */
+.projects-3d-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    /* Nằm phía trên quả cầu 3D nhưng ở bên dưới Tiêu đề (z-index: 30) */
+
+    /* Phối màu mờ Đêm Xanh Navy sâu thăm thẫm */
+    background: radial-gradient(circle at 50% 50%,
+            rgba(3, 32, 78, 0.55) 0%,
+            rgba(2, 9, 26, 0.82) 55%,
+            rgba(1, 5, 18, 0.96) 100%);
+
+    pointer-events: none;
+    opacity: 1;
+    /* Mặc định phủ mờ đậm làm nổi bật tiêu đề */
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 2. QUẦNG SÁNG VÀNG GOLD RỰC RỠ TỎA NGAY SAU TIÊU ĐỀ CHÍNH */
+.gn-glow--1 {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(255, 180, 0, 0.35) 0%, rgba(255, 180, 0, 0.1) 45%, rgba(0, 0, 0, 0) 75%);
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: 2;
+    pointer-events: none;
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+/* 3. QUẦNG SÁNG XANH NAVY ĐẬM TẠO CHIỀU SÂU BÊN DƯỚI */
+.gn-glow--2 {
+    position: absolute;
+    bottom: -10%;
+    right: 10%;
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(6, 54, 125, 0.8) 0%, rgba(3, 32, 78, 0.4) 50%, rgba(0, 0, 0, 0) 80%);
+    border-radius: 50%;
+    filter: blur(100px);
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 0.7s ease;
+}
+
+/* ========================================================
+   TRẠNG THÁI KHI RÊ CHUỘT VÀO (HOVER STAGE)
+======================================================== */
+
+/* Khi Hover -> Lớp phủ mờ tự động nhạt đi để làm sáng rực rỡ mảng thẻ 3D */
+.projects-3d-section.is-stage-hovered::before {
+    opacity: 0.22;
+}
+
+/* Quầng sáng Vàng trượt nhẹ lên theo tiêu đề khi Hover */
+.projects-3d-section.is-stage-hovered .gn-glow--1 {
+    top: 15%;
+    transform: translate(-50%, -20%) scale(0.9);
+    opacity: 0.6;
+}
+
+/* ========================================================
+   STYLING TIÊU ĐỀ & KHUNG 3D STAGE
+======================================================== */
+
+.projects-stage {
+    position: relative;
+    width: min(1360px, calc(100% - 32px));
+    height: 760px;
+    z-index: 10;
+    border-radius: 24px;
+    cursor: grab;
+    opacity: 0.9;
+    filter: brightness(0.9);
+    transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    touch-action: none;
+    overflow: visible;
+}
+
+.projects-3d-section.is-stage-hovered .projects-stage {
+    opacity: 1;
+    filter: brightness(1.05);
+}
+
+/* MẶC ĐỊNH CHƯA HOVER: Tiêu đề NẰM GIỮA + RỰC RỠ TRÊN NỀN MỜ */
+.projects-3d-header {
+    position: absolute;
+    top: 50% !important;
+    left: 50%;
+    transform: translate(-50%, -50%) !important;
+    width: min(850px, calc(100% - 40px));
+    z-index: 30;
+    /* Cao hơn lớp phủ mờ ::before (z-index: 15) */
+    text-align: center;
+    pointer-events: none;
+    opacity: 1;
+    transition: top 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.5s ease;
+}
+
+.gold-title {
+    font-size: 58px !important;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin: 0;
+    background: linear-gradient(135deg, #ffffff 0%, #fff2ad 25%, #ffb400 50%, #d4af37 75%, #ffe699 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: goldShimmer 5s linear infinite;
+
+    /* Đổ bóng kép nổi bần bật trên nền mờ tối */
+    filter: drop-shadow(0 8px 30px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 25px rgba(255, 180, 0, 0.75));
+    transition: font-size 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* KHI HOVER -> TRƯỢT MƯỢT LÊN ĐỈNH */
+.projects-3d-section.is-stage-hovered .projects-3d-header {
+    top: 55px !important;
+    transform: translate(-50%, 0) !important;
+}
+
+.projects-3d-section.is-stage-hovered .gold-title {
+    font-size: 36px !important;
+}
+
+.projects-3d-section.is-stage-hovered .gold-desc,
+.projects-3d-section.is-stage-hovered .gold-divider {
+    display: none;
+}
+
+/*========================================================
+    TỐI ƯU HIỂN THỊ 3D MOODBOARD TRÊN MOBILE / TABLET
+========================================================*/
+@media (max-width: 768px) {
+
+    /* 1. Thu gọn chiều cao khu vực 3D trên Mobile */
+    .projects-3d-section {
+        min-height: 600px !important;
+        height: 600px !important;
+    }
+
+    .projects-stage {
+        height: 500px !important;
+        opacity: 1 !important;
+        filter: brightness(1) !important;
+        /* Mở sáng rực rỡ thẻ 3D */
+    }
+
+    /* 2. Đưa Tiêu đề lên đỉnh hẳn trên Mobile (Không bị che 3D) */
+    .projects-3d-header {
+        top: 35px !important;
+        transform: translate(-50%, 0) !important;
+        width: calc(100% - 32px) !important;
+    }
+
+    /* 3. Thu nhỏ chữ Tiêu đề từ 58px xuống 24px vừa khít màn hình */
+    .gold-title {
+        font-size: 24px !important;
+        letter-spacing: -0.5px !important;
+        line-height: 1.25 !important;
+    }
+
+    .gold-eyebrow {
+        padding: 4px 12px !important;
+        font-size: 10px !important;
+        margin-bottom: 6px !important;
+    }
+
+    /* 4. Giảm độ mờ Lớp phủ để Mobile luôn hiển thị 3D sáng rõ mà không cần Hover */
+    .projects-3d-section::before {
+        opacity: 0.3 !important;
+    }
+
+    .gold-desc {
+        font-size: 11.5px !important;
+        line-height: 1.4 !important;
+        margin-top: 4px !important;
+    }
+
+    .gold-divider {
+        margin: 8px 0 !important;
+    }
+}
+
+/*========================================================
+    TỐI ƯU HIỂN THỊ 3D MOODBOARD TRÊN MOBILE / TABLET
+========================================================*/
+@media (max-width: 768px) {
+
+    /* 1. Thu gọn chiều cao khu vực 3D trên Mobile */
+    .projects-3d-section {
+        min-height: 600px !important;
+        height: 600px !important;
+    }
+
+    .projects-stage {
+        height: 500px !important;
+        opacity: 1 !important;
+        filter: brightness(1) !important;
+    }
+
+    /* 2. Đưa Tiêu đề lên đỉnh hẳn trên Mobile (Không bị che 3D) */
+    .projects-3d-header {
+        top: 35px !important;
+        transform: translate(-50%, 0) !important;
+        width: calc(100% - 32px) !important;
+    }
+
+    /* 3. Thu nhỏ chữ Tiêu đề từ 58px xuống 24px vừa khít màn hình */
+    .gold-title {
+        font-size: 24px !important;
+        letter-spacing: -0.5px !important;
+        line-height: 1.25 !important;
+    }
+
+    .gold-eyebrow {
+        padding: 4px 12px !important;
+        font-size: 10px !important;
+        margin-bottom: 6px !important;
+    }
+
+    /* 4. Giảm độ mờ Lớp phủ để Mobile luôn hiển thị 3D sáng rõ mà không cần Hover */
+    .projects-3d-section::before {
+        opacity: 0.3 !important;
+    }
+
+    .gold-desc {
+        font-size: 11.5px !important;
+        line-height: 1.4 !important;
+        margin-top: 4px !important;
+    }
+
+    .gold-divider {
+        margin: 8px 0 !important;
+    }
+}

@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("scroll", handleHeader);
 
     /*==================================================
-               MOBILE MENU (ĐÃ SỬA LỖI MỞ MENU)
+               MOBILE MENU
     ==================================================*/
     if (mobileButton && navigation) {
         mobileButton.addEventListener("click", (e) => {
@@ -50,10 +50,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /*==================================================
-               MOBILE DROPDOWN (ĐÃ SỬA LỖI NULL)
+               MOBILE DROPDOWN
     ==================================================*/
     dropdownItems.forEach(item => {
-        // Tự động tìm link toggle an toàn không lo lỗi null
         const link = item.querySelector(".dropdown-toggle") || item.querySelector(".navigation-link");
         if (link) {
             link.addEventListener("click", (e) => {
@@ -71,7 +70,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".navigation-link").forEach(link => {
         link.addEventListener("click", () => {
             if (window.innerWidth <= 991 && navigation && mobileButton) {
-                // Không đóng nếu là nút mở dropdown con
                 if (link.parentElement.classList.contains("has-dropdown")) return;
 
                 navigation.classList.remove("active");
@@ -221,7 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /*==================================================
-   THREE.JS 3D MOODBOARD ENGINE
+   THREE.JS 3D MOODBOARD ENGINE (HD 4K TEXTURE - ULTRA SHARP)
 ==================================================*/
 (function () {
     const stage = document.getElementById('projectsStage');
@@ -253,7 +251,8 @@ document.addEventListener("DOMContentLoaded", () => {
     scene.add(keyLight);
 
     const group = new THREE.Group();
-    group.position.y = -0.35; 
+    // Hạ tâm quả cầu xuống -0.55 để tạo khoảng trống lớn trên đỉnh cho Tiêu đề
+    group.position.y = -0.55; 
     scene.add(group);
 
     const projectsList = [
@@ -275,10 +274,11 @@ document.addEventListener("DOMContentLoaded", () => {
         { title: "Penthouse Thảo Điền", meta: "Quận 2, TP.HCM • Panorama HEFINE", img: "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?q=80&w=800&auto=format&fit=crop", featured: false }
     ];
 
+    // FIX NÉT CHỮ: Nâng Canvas lên 1024x1280 (HD 4K) + Phủ nét viền strokeText sắc đét
     function createGlowCardTexture(imageObj, titleText, metaText) {
         const c = document.createElement('canvas');
-        c.width = 512;
-        c.height = 640;
+        c.width = 1024;  // Nâng độ phân giải gấp 2 lần
+        c.height = 1280;
         const ctx = c.getContext('2d');
 
         function roundRect(x, y, w, h, r) {
@@ -295,75 +295,86 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.closePath();
         }
 
-        ctx.fillStyle = '#03122b';
-        ctx.fillRect(0, 0, 512, 640);
+        ctx.fillStyle = '#02091a';
+        ctx.fillRect(0, 0, 1024, 1280);
 
         if (imageObj && imageObj.complete && imageObj.naturalWidth > 0) {
             ctx.save();
-            roundRect(16, 16, 480, 608, 16);
+            roundRect(32, 32, 960, 1216, 32);
             ctx.clip();
-            ctx.drawImage(imageObj, 16, 16, 480, 608);
+            ctx.drawImage(imageObj, 32, 32, 960, 1216);
             ctx.restore();
         }
 
-        const grad = ctx.createLinearGradient(0, 320, 0, 624);
-        grad.addColorStop(0, 'rgba(3, 18, 43, 0)');
-        grad.addColorStop(0.6, 'rgba(3, 18, 43, 0.85)');
-        grad.addColorStop(1, 'rgba(3, 18, 43, 0.98)');
+        // Đổ Gradient tối dưới chân
+        const grad = ctx.createLinearGradient(0, 600, 0, 1248);
+        grad.addColorStop(0, 'rgba(2, 9, 26, 0)');
+        grad.addColorStop(0.5, 'rgba(2, 9, 26, 0.88)');
+        grad.addColorStop(1, 'rgba(2, 9, 26, 0.98)');
         ctx.fillStyle = grad;
-        roundRect(16, 16, 480, 608, 16);
+        roundRect(32, 32, 960, 1216, 32);
         ctx.fill();
 
+        // Viền Khung Ánh Kim
         ctx.save();
-        ctx.shadowColor = 'rgba(255, 255, 255, 0.3)';
-        ctx.shadowBlur = 12;
+        ctx.shadowColor = 'rgba(255, 180, 0, 0.4)';
+        ctx.shadowBlur = 20;
 
-        const borderGrad = ctx.createLinearGradient(0, 0, 512, 640);
+        const borderGrad = ctx.createLinearGradient(0, 0, 1024, 1280);
         borderGrad.addColorStop(0, '#ffffff');
-        borderGrad.addColorStop(0.5, '#e5c158');
+        borderGrad.addColorStop(0.5, '#ffb400');
         borderGrad.addColorStop(1, '#ffffff');
 
         ctx.strokeStyle = borderGrad;
-        ctx.lineWidth = 6;
-        roundRect(12, 12, 488, 616, 20);
+        ctx.lineWidth = 12;
+        roundRect(24, 24, 976, 1232, 40);
         ctx.stroke();
         ctx.restore();
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-        ctx.lineWidth = 1.5;
-        roundRect(18, 18, 476, 604, 14);
-        ctx.stroke();
-
-        ctx.fillStyle = 'rgba(6, 54, 125, 0.85)';
-        roundRect(32, 32, 180, 36, 18);
+        // Badge HEFINE WINDOWS
+        ctx.fillStyle = 'rgba(6, 54, 125, 0.95)';
+        roundRect(64, 64, 360, 72, 36);
         ctx.fill();
-        ctx.strokeStyle = '#e5c158';
-        ctx.lineWidth = 1.5;
-        roundRect(32, 32, 180, 36, 18);
+        ctx.strokeStyle = '#ffb400';
+        ctx.lineWidth = 3;
+        roundRect(64, 64, 360, 72, 36);
         ctx.stroke();
 
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 13px "Be Vietnam Pro", sans-serif';
-        ctx.fillText('HEFINE WINDOWS', 122, 55);
+        ctx.font = '900 26px "Be Vietnam Pro", sans-serif';
+        ctx.fillText('HEFINE WINDOWS', 244, 110);
 
+        // VẼ TIÊU ĐỀ SẮC NÉT (CÓ NÉT VIỀN BẮT MẮT)
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 26px "Be Vietnam Pro", sans-serif';
-
         let safeTitle = String(titleText || '');
-        if (safeTitle.length > 22) safeTitle = safeTitle.substring(0, 22) + '…';
-        ctx.fillText(safeTitle.toUpperCase(), 36, 560);
+        if (safeTitle.length > 20) safeTitle = safeTitle.substring(0, 20) + '…';
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.font = '17px "Be Vietnam Pro", sans-serif';
+        ctx.font = '900 50px "Be Vietnam Pro", sans-serif';
+        
+        // Viền nét đệm chống mất nét
+        ctx.strokeStyle = 'rgba(2, 9, 26, 0.95)';
+        ctx.lineWidth = 8;
+        ctx.strokeText(safeTitle.toUpperCase(), 68, 1110);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(safeTitle.toUpperCase(), 68, 1110);
+
+        // VẼ META TEXT CỰC NÉT
+        ctx.font = '700 32px "Be Vietnam Pro", sans-serif';
         let safeMeta = String(metaText || '');
         if (safeMeta.length > 38) safeMeta = safeMeta.substring(0, 38) + '…';
-        ctx.fillText(safeMeta, 36, 595);
+
+        ctx.strokeStyle = 'rgba(2, 9, 26, 0.95)';
+        ctx.lineWidth = 6;
+        ctx.strokeText(safeMeta, 68, 1170);
+
+        ctx.fillStyle = '#ffb400';
+        ctx.fillText(safeMeta, 68, 1170);
 
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+        tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 16);
         tex.needsUpdate = true;
         return tex;
     }
@@ -419,6 +430,7 @@ document.addEventListener("DOMContentLoaded", () => {
         meshes.push(mesh);
     });
 
+// 5. Hover & Touch Khung Stage Để Sáng Nền CSS (Hỗ trợ cả PC & Mobile)
     if (stage && sectionContainer) {
         stage.addEventListener('mouseenter', () => {
             sectionContainer.classList.add('is-stage-hovered');
@@ -427,6 +439,11 @@ document.addEventListener("DOMContentLoaded", () => {
         stage.addEventListener('mouseleave', () => {
             sectionContainer.classList.remove('is-stage-hovered');
         });
+
+        // Bổ sung sự kiện chạm tay trên điện thoại
+        stage.addEventListener('touchstart', () => {
+            sectionContainer.classList.add('is-stage-hovered');
+        }, { passive: true });
     }
 
     let autoAngle = 0;
@@ -578,7 +595,7 @@ document.addEventListener("DOMContentLoaded", () => {
             lookTarget.copy(tmpWorldPos);
         } else {
             camTarget.set(0, 0, HOME_POS.z);
-            lookTarget.set(0, -0.35, 0);
+            lookTarget.set(0, -0.55, 0);
         }
 
         camera.position.lerp(camTarget, lerpFactor * (focused ? 0.8 : 1.0));
